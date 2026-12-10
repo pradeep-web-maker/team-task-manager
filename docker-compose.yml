@@ -1,0 +1,22 @@
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    ports:
+      - "27018:27017"
+    volumes:
+      - mongo_data:/data/db
+  api:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    environment:
+      MONGO_URI: mongodb://mongo:27017/
+      MONGO_DB_NAME: team_task_manager
+      SECRET_KEY: local-development-secret
+      JWT_SECRET_KEY: local-development-jwt-secret
+    depends_on:
+      - mongo
+volumes:
+  mongo_data:
