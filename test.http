@@ -1,0 +1,104 @@
+@base = http://localhost:5000
+@projectId = 6b1aaf5760bc25563b2cb2e1
+@taskId = 6b1aaf6a60bc25563b2cb2e2
+
+### 1. Health check
+GET {{base}}/health
+
+### 2. Register
+POST {{base}}/api/auth/register
+Content-Type: application/json
+
+{
+  "name": "Pradeep",
+  "email": "pradeep0@gmail.com",
+  "password": "Pradeep@12345"
+}
+
+### 3. Login
+# @name login
+POST {{base}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "pradeep0@gmail.com",
+  "password": "Pradeep@12345"
+}
+
+###
+@token = {{login.response.body.access_token}}
+
+### 4. Current user
+GET {{base}}/api/auth/me
+Authorization: Bearer {{token}}
+
+### 5. Create project (copy the id from the response into @projectId)
+POST {{base}}/api/projects
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Hyderabad Client Portal",
+  "description": "Client portal project managed by Pradeep"
+}
+
+### 6. Create task (copy the id from the response into @taskId)
+POST {{base}}/api/projects/{{projectId}}/tasks
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "title": "Prepare Diwali offer page",
+  "description": "Design and publish the offer page",
+  "priority": "high",
+  "status": "todo",
+  "due_date": "2026-12-31T11:30:00Z"
+}
+
+### 7. Create a second task
+POST {{base}}/api/projects/{{projectId}}/tasks
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "title": "Review GST invoice module",
+  "description": "Check calculations and report",
+  "priority": "medium",
+  "status": "in_progress"
+}
+
+### 8. List tasks with filter and pagination
+GET {{base}}/api/projects/{{projectId}}/tasks?status=todo&priority=high&page=1&limit=10
+Authorization: Bearer {{token}}
+
+### 9. Update task status
+PATCH {{base}}/api/tasks/{{taskId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "status": "completed"
+}
+
+### 10. Dashboard
+GET {{base}}/api/dashboard
+Authorization: Bearer {{token}}
+
+### 11. List projects
+GET {{base}}/api/projects
+Authorization: Bearer {{token}}
+
+### 12. Get one project
+GET {{base}}/api/projects/{{projectId}}
+Authorization: Bearer {{token}}
+
+### 13. No token (should return 401)
+GET {{base}}/api/projects
+
+### 14. Delete task
+DELETE {{base}}/api/tasks/{{taskId}}
+Authorization: Bearer {{token}}
+
+### 15. Delete project
+DELETE {{base}}/api/projects/{{projectId}}
+Authorization: Bearer {{token}}
