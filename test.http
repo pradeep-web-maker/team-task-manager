@@ -1,6 +1,6 @@
 @base = http://localhost:5000
-@projectId = 6b1aaf5760bc25563b2cb2e1
-@taskId = 6b1aaf6a60bc25563b2cb2e2
+@projectId = project_id
+@taskId = task_id
 
 ### 1. Health check
 GET {{base}}/health
