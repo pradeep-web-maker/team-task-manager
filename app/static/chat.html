@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Team Task Chatbot</title>
+  <style>
+    :root {
+      --bg: #f4f6fa;
+      --card: #ffffff;
+      --text: #1c2333;
+      --muted: #6b7488;
+      --border: #dde2ec;
+      --accent: #2f6fed;
+      --accent-text: #ffffff;
+      --bot: #eef1f8;
+      --user: #2f6fed;
+      --error: #c0392b;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #12151c;
+        --card: #1b1f2a;
+        --text: #e8ebf3;
+        --muted: #98a1b6;
+        --border: #2c3243;
+        --accent: #5b8cff;
+        --accent-text: #0e1220;
+        --bot: #252b3a;
+        --user: #3a63d1;
+        --error: #ff7b6b;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 720px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    h1 {
+      font-size: 20px;
+      margin: 0;
+    }
+
+    .sub {
+      color: var(--muted);
+      font-size: 13px;
+      margin: 2px 0 0;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      margin: 10px 0 4px;
+    }
+
+    input[type=text],
+    input[type=email],
+    input[type=password] {
+      width: 100%;
+      padding: 10px 12px;
+      font: inherit;
+      color: var(--text);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    input:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    button {
+      font: inherit;
+      cursor: pointer;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 9px 14px;
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: default;
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .link {
+      background: none;
+      border: none;
+      color: var(--accent);
+      padding: 0;
+      text-decoration: underline;
+    }
+
+    .error {
+      color: var(--error);
+      font-size: 14px;
+      margin-top: 10px;
+      min-height: 18px;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    #messages {
+      height: 52vh;
+      min-height: 280px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 4px;
+    }
+
+    .msg {
+      max-width: 88%;
+      padding: 10px 14px;
+      border-radius: 14px;
+      white-space: pre-wrap;
+      line-height: 1.45;
+      font-size: 15px;
+      word-wrap: break-word;
+    }
+
+    .msg.bot {
+      background: var(--bot);
+      align-self: flex-start;
+      border-bottom-left-radius: 4px;
+    }
+
+    .msg.user {
+      background: var(--user);
+      color: #fff;
+      align-self: flex-end;
+      border-bottom-right-radius: 4px;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      font-size: 13px;
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    form.send {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    form.send input {
+      flex: 1;
+    }
+
+    .who {
+      color: var(--muted);
+      font-size: 13px;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="app">
+    <header>
+      <div>
+        <h1>Team Task Chatbot</h1>
+        <p class="sub">Ask about your team's tasks.</p>
+      </div>
+      <div id="session" class="hidden">
+        <span id="who" class="who"></span>
+        <button id="logout" type="button">Log out</button>
+      </div>
+    </header>
+
+    <section id="auth" class="card">
+      <form id="auth-form">
+        <div id="name-row" class="hidden">
+          <label for="name">Name</label>
+          <input id="name" type="text" autocomplete="name">
+        </div>
+        <label for="email">Email</label>
+        <input id="email" type="email" autocomplete="email" required>
+        <label for="password">Password</label>
+        <input id="password" type="password" autocomplete="current-password" required>
+        <div class="row">
+          <button id="auth-submit" class="primary" type="submit">Log in</button>
+          <button id="toggle" class="link" type="button">Create a new account</button>
+        </div>
+        <div id="auth-error" class="error" role="alert"></div>
+      </form>
+    </section>
+
+    <section id="chat" class="card hidden">
+      <div id="messages" aria-live="polite"></div>
+      <div class="chips" id="chips"></div>
+      <form id="send-form" class="send">
+        <input id="question" type="text" placeholder="Ask a question, for example: What are my team members doing?"
+          autocomplete="off" maxlength="500">
+        <button class="primary" type="submit" id="send-btn">Send</button>
+      </form>
+      <div id="chat-error" class="error" role="alert"></div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      var token = null;
+      var registering = false;
+      var suggestions = [
+        "What are my team members doing?",
+        "Show overdue tasks",
+        "Show high priority tasks",
+        "Which tasks are completed?",
+        "Give me a progress summary",
+        "What are my tasks?"
+      ];
+
+      var el = function (id) { return document.getElementById(id); };
+
+      function show(node, visible) {
+        node.classList.toggle("hidden", !visible);
+      }
+
+      function addMessage(text, who) {
+        var div = document.createElement("div");
+        div.className = "msg " + who;
+        div.textContent = text;
+        el("messages").appendChild(div);
+        el("messages").scrollTop = el("messages").scrollHeight;
+      }
+
+      async function api(path, body, useToken) {
+        var headers = { "Content-Type": "application/json" };
+        if (useToken && token) headers["Authorization"] = "Bearer " + token;
+        var response = await fetch(path, { method: "POST", headers: headers, body: JSON.stringify(body) });
+        var data = null;
+        try { data = await response.json(); } catch (e) { data = null; }
+        if (!response.ok) {
+          var message = data && data.error ? data.error : "Request failed (" + response.status + ").";
+          var err = new Error(message);
+          err.status = response.status;
+          throw err;
+        }
+        return data;
+      }
+
+      function setMode(register) {
+        registering = register;
+        show(el("name-row"), register);
+        el("auth-submit").textContent = register ? "Create account" : "Log in";
+        el("toggle").textContent = register ? "I already have an account" : "Create a new account";
+        el("password").autocomplete = register ? "new-password" : "current-password";
+        el("auth-error").textContent = "";
+      }
+
+      function enterChat(name) {
+        show(el("auth"), false);
+        show(el("chat"), true);
+        show(el("session"), true);
+        el("who").textContent = name ? "Signed in as " + name + " " : "";
+        el("messages").textContent = "";
+        addMessage("Hello" + (name ? " " + name : "") + "! Ask me what your team is working on, or pick a suggestion below.", "bot");
+        el("question").focus();
+      }
+
+      function leaveChat() {
+        token = null;
+        show(el("chat"), false);
+        show(el("session"), false);
+        show(el("auth"), true);
+        el("password").value = "";
+        el("chat-error").textContent = "";
+      }
+
+      el("toggle").addEventListener("click", function () { setMode(!registering); });
+
+      el("auth-form").addEventListener("submit", async function (event) {
+        event.preventDefault();
+        var button = el("auth-submit");
+        var email = el("email").value.trim();
+        var password = el("password").value;
+        el("auth-error").textContent = "";
+        button.disabled = true;
+        try {
+          var displayName = "";
+          if (registering) {
+            var created = await api("/api/auth/register", { name: el("name").value.trim(), email: email, password: password }, false);
+            displayName = created.name || "";
+          }
+          var login = await api("/api/auth/login", { email: email, password: password }, false);
+          token = login.access_token;
+          if (!displayName) {
+            var me = await fetch("/api/auth/me", { headers: { "Authorization": "Bearer " + token } });
+            if (me.ok) displayName = (await me.json()).name || "";
+          }
+          enterChat(displayName);
+        } catch (err) {
+          el("auth-error").textContent = err.message;
+        } finally {
+          button.disabled = false;
+        }
+      });
+
+      async function ask(question) {
+        el("chat-error").textContent = "";
+        addMessage(question, "user");
+        el("send-btn").disabled = true;
+        try {
+          var result = await api("/api/chatbot/ask", { message: question }, true);
+          addMessage(result.answer, "bot");
+        } catch (err) {
+          if (err.status === 401) {
+            leaveChat();
+            el("auth-error").textContent = "Your session expired. Please log in again.";
+          } else {
+            el("chat-error").textContent = err.message;
+          }
+        } finally {
+          el("send-btn").disabled = false;
+        }
+      }
+
+      el("send-form").addEventListener("submit", function (event) {
+        event.preventDefault();
+        var question = el("question").value.trim();
+        if (!question) return;
+        el("question").value = "";
+        ask(question);
+      });
+
+      suggestions.forEach(function (text) {
+        var chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "chip";
+        chip.textContent = text;
+        chip.addEventListener("click", function () { ask(text); });
+        el("chips").appendChild(chip);
+      });
+
+      el("logout").addEventListener("click", leaveChat);
+    })();
+  </script>
+</body>
+
+</html>

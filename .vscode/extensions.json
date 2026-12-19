@@ -1,0 +1,9 @@
+{
+  "recommendations": [
+    "ms-python.python",
+    "ms-python.debugpy",
+    "mongodb.mongodb-vscode",
+    "ms-azuretools.vscode-docker",
+    "rangav.vscode-thunder-client"
+  ]
+}
